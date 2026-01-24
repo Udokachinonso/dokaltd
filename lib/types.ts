@@ -2,6 +2,8 @@
 
 export type UserRole = 'super_admin' | 'sales_team'
 
+export type UserStatus = 'approved' | 'pending' | 'declined'
+
 export interface User {
   id: string
   username: string
@@ -11,6 +13,7 @@ export interface User {
   phone: string
   avatar: string
   role: UserRole
+  status: UserStatus
   dateJoined: string
   dateOfBirth: string
   address: string

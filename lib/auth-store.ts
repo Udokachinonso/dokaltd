@@ -26,9 +26,11 @@ interface AuthState {
   logout: () => void
   
   // User management (Super Admin only)
-  addUser: (user: Omit<User, 'id' | 'dateJoined'>) => { success: boolean; error?: string }
+  addUser: (user: Omit<User, 'id' | 'dateJoined' | 'status'>) => { success: boolean; error?: string }
   updateUser: (id: string, userData: Partial<User>) => void
   deleteUser: (id: string) => void
+  approveUser: (id: string) => void
+  declineUser: (id: string) => void
   changePassword: (id: string, newPassword: string) => void
   
   // Helpers
@@ -41,13 +43,14 @@ const generateId = () => Math.random().toString(36).substring(2, 15)
 // Default super admin account
 const defaultSuperAdmin: User = {
   id: 'super_admin_default',
-  username: 'admin',
-  password: simpleHash('admin123'), // Default password: admin123
-  email: 'admin@eggdepot.com',
+  username: 'Doka LTD',
+  password: simpleHash('Udoka@0813'), // Default password: Udoka@0813
+  email: 'dokaltd01@gmail.com',
   name: 'Super Administrator',
   phone: '',
   avatar: '',
   role: 'super_admin',
+  status: 'approved',
   dateJoined: new Date().toISOString(),
   dateOfBirth: '',
   address: '',
@@ -73,6 +76,10 @@ export const useAuthStore = create<AuthState>()(
         
         if (!user.isActive) {
           return { success: false, error: 'Account is deactivated. Contact administrator.' }
+        }
+
+        if (user.status !== 'approved') {
+          return { success: false, error: 'Account is pending approval or has been declined. Contact administrator.' }
         }
         
         set({ currentUser: user, isAuthenticated: true })
@@ -104,10 +111,22 @@ export const useAuthStore = create<AuthState>()(
           ...userData,
           id: generateId(),
           password: simpleHash(userData.password),
+          status: 'pending',
           dateJoined: new Date().toISOString(),
         }
         
         set((state) => ({ users: [...state.users, newUser] }))
+
+        // Simulate email notification (in production, integrate with email service like Resend, SendGrid, or Supabase Edge Functions)
+        console.log('New account created - Email notification would be sent to dokaltd01@gmail.com and udokachinonso@gmail.com')
+        console.log('Account Details:', {
+          username: newUser.username,
+          email: newUser.email,
+          name: newUser.name,
+          role: newUser.role,
+          dateJoined: newUser.dateJoined
+        })
+        
         return { success: true }
       },
       
@@ -141,6 +160,22 @@ export const useAuthStore = create<AuthState>()(
         
         set((state) => ({
           users: state.users.filter((u) => u.id !== id),
+        }))
+      },
+      
+      approveUser: (id) => {
+        set((state) => ({
+          users: state.users.map((u) =>
+            u.id === id ? { ...u, status: 'approved' as const } : u
+          ),
+        }))
+      },
+      
+      declineUser: (id) => {
+        set((state) => ({
+          users: state.users.map((u) =>
+            u.id === id ? { ...u, status: 'declined' as const } : u
+          ),
         }))
       },
       

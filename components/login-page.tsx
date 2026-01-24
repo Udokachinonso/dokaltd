@@ -115,10 +115,9 @@ export function LoginPage() {
             </form>
             
             <div className="mt-6 rounded-lg border border-dashed p-4">
-              <p className="mb-2 text-center text-xs font-medium text-muted-foreground">Default Credentials</p>
-              <div className="flex justify-center gap-4 text-xs text-muted-foreground">
-                <span>Username: <code className="rounded bg-muted px-1">admin</code></span>
-                <span>Password: <code className="rounded bg-muted px-1">admin123</code></span>
+              <p className="mb-2 text-center text-xs font-medium text-muted-foreground">Contact Administrator</p>
+              <div className="text-center text-xs text-muted-foreground">
+                For account access, contact the system administrator
               </div>
             </div>
           </CardContent>

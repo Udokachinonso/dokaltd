@@ -39,7 +39,7 @@ import { useAuthStore } from "@/lib/auth-store"
 import type { User as UserType, UserRole } from "@/lib/types"
 
 export function ProfilesPage() {
-  const { users, currentUser, addUser, updateUser, deleteUser, changePassword, isSuperAdmin } = useAuthStore()
+  const { users, currentUser, addUser, updateUser, deleteUser, approveUser, declineUser, changePassword, isSuperAdmin } = useAuthStore()
   const [addUserOpen, setAddUserOpen] = useState(false)
   const [editingUser, setEditingUser] = useState<UserType | null>(null)
   const [deletingUserId, setDeletingUserId] = useState<string | null>(null)
@@ -155,8 +155,12 @@ export function ProfilesPage() {
                   </div>
                   <div className="flex justify-between">
                     <span className="text-muted-foreground">Status:</span>
-                    <Badge variant={user.isActive ? "default" : "secondary"} className="text-xs">
-                      {user.isActive ? "Active" : "Inactive"}
+                    <Badge variant={
+                      user.status === 'approved' ? "default" : 
+                      user.status === 'pending' ? "secondary" : "destructive"
+                    } className="text-xs">
+                      {user.status === 'approved' ? 'Approved' : 
+                       user.status === 'pending' ? 'Pending' : 'Declined'}
                     </Badge>
                   </div>
                 </div>
@@ -192,6 +196,27 @@ export function ProfilesPage() {
                         <Trash2 className="h-3 w-3 text-destructive" />
                       </Button>
                     )}
+                  </div>
+                )}
+
+                {isCurrentUserSuperAdmin && user.status === 'pending' && user.id !== currentUser?.id && (
+                  <div className="mt-2 flex gap-2">
+                    <Button
+                      variant="default"
+                      size="sm"
+                      className="flex-1"
+                      onClick={() => approveUser(user.id)}
+                    >
+                      Approve
+                    </Button>
+                    <Button
+                      variant="destructive"
+                      size="sm"
+                      className="flex-1"
+                      onClick={() => declineUser(user.id)}
+                    >
+                      Decline
+                    </Button>
                   </div>
                 )}
               </CardContent>
@@ -339,7 +364,7 @@ function AddUserDialog({ open, onOpenChange }: { open: boolean; onOpenChange: (o
       <DialogContent className="max-h-[90vh] overflow-y-auto sm:max-w-[500px]">
         <DialogHeader>
           <DialogTitle>Add New User</DialogTitle>
-          <DialogDescription>Create a new user account with assigned role</DialogDescription>
+          <DialogDescription>Create a new user account with assigned role. Account will be pending approval and an email notification will be sent to administrators.</DialogDescription>
         </DialogHeader>
         <form onSubmit={handleSubmit}>
           <div className="grid gap-4 py-4">

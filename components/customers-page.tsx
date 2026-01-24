@@ -17,6 +17,7 @@ import {
   AlertDialogTitle,
 } from "@/components/ui/alert-dialog"
 import { useStore } from "@/lib/store"
+import { useAuthStore } from "@/lib/auth-store"
 import { AddCustomerDialog } from "./add-customer-dialog"
 import { EditCustomerDialog } from "./edit-customer-dialog"
 import { CustomerReportDialog } from "./customer-report-dialog"
@@ -24,11 +25,14 @@ import type { Customer } from "@/lib/types"
 
 export function CustomersPage() {
   const { customers, purchases, deleteCustomer, getCustomerBalance } = useStore()
+  const { isSuperAdmin } = useAuthStore()
   const [searchQuery, setSearchQuery] = useState("")
   const [addDialogOpen, setAddDialogOpen] = useState(false)
   const [editingCustomer, setEditingCustomer] = useState<Customer | null>(null)
   const [viewingCustomer, setViewingCustomer] = useState<Customer | null>(null)
   const [deletingCustomerId, setDeletingCustomerId] = useState<string | null>(null)
+
+  const canEditDelete = isSuperAdmin()
 
   const filteredCustomers = customers.filter(customer =>
     customer.name.toLowerCase().includes(searchQuery.toLowerCase()) ||
@@ -166,20 +170,24 @@ export function CustomersPage() {
                       <Eye className="mr-2 h-3 w-3" />
                       View Report
                     </Button>
-                    <Button 
-                      variant="outline" 
-                      size="sm"
-                      onClick={() => setEditingCustomer(customer)}
-                    >
-                      <Pencil className="h-3 w-3" />
-                    </Button>
-                    <Button 
-                      variant="outline" 
-                      size="sm"
-                      onClick={() => setDeletingCustomerId(customer.id)}
-                    >
-                      <Trash2 className="h-3 w-3 text-destructive" />
-                    </Button>
+                    {canEditDelete && (
+                      <>
+                        <Button 
+                          variant="outline" 
+                          size="sm"
+                          onClick={() => setEditingCustomer(customer)}
+                        >
+                          <Pencil className="h-3 w-3" />
+                        </Button>
+                        <Button 
+                          variant="outline" 
+                          size="sm"
+                          onClick={() => setDeletingCustomerId(customer.id)}
+                        >
+                          <Trash2 className="h-3 w-3 text-destructive" />
+                        </Button>
+                      </>
+                    )}
                   </div>
                 </CardContent>
               </Card>

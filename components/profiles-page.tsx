@@ -269,8 +269,20 @@ function AddUserDialog({ open, onOpenChange }: { open: boolean; onOpenChange: (o
     dateOfBirth: "",
     address: "",
   })
+  const [avatar, setAvatar] = useState<string>("")
   const [error, setError] = useState("")
   const [showPassword, setShowPassword] = useState(false)
+
+  const handleAvatarChange = (e: React.ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0]
+    if (file) {
+      const reader = new FileReader()
+      reader.onload = (e) => {
+        setAvatar(e.target?.result as string)
+      }
+      reader.readAsDataURL(file)
+    }
+  }
 
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault()
@@ -297,7 +309,7 @@ function AddUserDialog({ open, onOpenChange }: { open: boolean; onOpenChange: (o
       email: formData.email,
       name: formData.name,
       phone: formData.phone,
-      avatar: "",
+      avatar: avatar,
       role: formData.role,
       dateOfBirth: formData.dateOfBirth,
       address: formData.address,
@@ -440,13 +452,18 @@ function AddUserDialog({ open, onOpenChange }: { open: boolean; onOpenChange: (o
             </div>
 
             <div className="space-y-2">
-              <Label htmlFor="address">Address</Label>
+              <Label htmlFor="avatar">Profile Picture</Label>
               <Input
-                id="address"
-                value={formData.address}
-                onChange={(e) => setFormData({ ...formData, address: e.target.value })}
-                placeholder="Enter address"
+                id="avatar"
+                type="file"
+                accept="image/*"
+                onChange={handleAvatarChange}
               />
+              {avatar && (
+                <div className="mt-2">
+                  <img src={avatar} alt="Preview" className="h-16 w-16 rounded-full object-cover" />
+                </div>
+              )}
             </div>
           </div>
 
@@ -482,13 +499,25 @@ function EditUserDialog({
     address: user.address,
     isActive: user.isActive,
   })
+  const [avatar, setAvatar] = useState<string>(user.avatar || "")
 
   const isCurrentUserSuperAdmin = isSuperAdmin()
   const isEditingSelf = user.id === currentUser?.id
 
+  const handleAvatarChange = (e: React.ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0]
+    if (file) {
+      const reader = new FileReader()
+      reader.onload = (e) => {
+        setAvatar(e.target?.result as string)
+      }
+      reader.readAsDataURL(file)
+    }
+  }
+
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault()
-    updateUser(user.id, formData)
+    updateUser(user.id, { ...formData, avatar })
     onOpenChange(false)
   }
 
@@ -572,6 +601,21 @@ function EditUserDialog({
                 value={formData.address}
                 onChange={(e) => setFormData({ ...formData, address: e.target.value })}
               />
+            </div>
+
+            <div className="space-y-2">
+              <Label htmlFor="edit-avatar">Profile Picture</Label>
+              <Input
+                id="edit-avatar"
+                type="file"
+                accept="image/*"
+                onChange={handleAvatarChange}
+              />
+              {avatar && (
+                <div className="mt-2">
+                  <img src={avatar} alt="Preview" className="h-16 w-16 rounded-full object-cover" />
+                </div>
+              )}
             </div>
 
             {isCurrentUserSuperAdmin && !isEditingSelf && (

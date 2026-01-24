@@ -43,7 +43,7 @@ interface BatchDetailDialogProps {
 }
 
 export function BatchDetailDialog({ batch, open, onOpenChange }: BatchDetailDialogProps) {
-  const { customers, purchases, calculateBatchFinancials, deletePurchase } = useStore()
+  const { customers, purchases, calculateBatchFinancials, calculateBatchQuantities, deletePurchase } = useStore()
   const { isSuperAdmin } = useAuthStore()
   const [addPurchaseOpen, setAddPurchaseOpen] = useState(false)
   const [editingPurchase, setEditingPurchase] = useState<Purchase | null>(null)
@@ -51,6 +51,7 @@ export function BatchDetailDialog({ batch, open, onOpenChange }: BatchDetailDial
   
   const batchPurchases = purchases.filter(p => p.batchId === batch.id)
   const financials = calculateBatchFinancials(batch.id)
+  const totalQuantities = calculateBatchQuantities(batch.id)
   const canEditDelete = isSuperAdmin()
 
   const getCustomerName = (customerId: string) => {
@@ -119,7 +120,7 @@ export function BatchDetailDialog({ batch, open, onOpenChange }: BatchDetailDial
             )}
 
             {/* Financials Summary */}
-            <div className="mb-6 grid grid-cols-3 gap-4 rounded-lg border p-4">
+            <div className="mb-6 grid grid-cols-4 gap-4 rounded-lg border p-4">
               <div className="text-center">
                 <p className="text-sm text-muted-foreground">Revenue</p>
                 <p className="text-xl font-bold">₦{financials.revenue.toLocaleString()}</p>
@@ -127,6 +128,10 @@ export function BatchDetailDialog({ batch, open, onOpenChange }: BatchDetailDial
               <div className="text-center">
                 <p className="text-sm text-muted-foreground">Profit</p>
                 <p className="text-xl font-bold text-primary">₦{financials.profit.toLocaleString()}</p>
+              </div>
+              <div className="text-center">
+                <p className="text-sm text-muted-foreground">Quantities</p>
+                <p className="text-xl font-bold">{totalQuantities.toLocaleString()}</p>
               </div>
               <div className="text-center">
                 <p className="text-sm text-muted-foreground">Margin</p>

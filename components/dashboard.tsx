@@ -23,14 +23,14 @@ import {
 import type { Batch } from "@/lib/types"
 
 export function Dashboard() {
-  const { batches, customers, purchases, deleteBatch, calculateBatchFinancials } = useStore()
+  const { batches, customers, purchases, deleteBatch, calculateBatchFinancials, calculateBatchQuantities } = useStore()
   const { isSuperAdmin } = useAuthStore()
   const [createDialogOpen, setCreateDialogOpen] = useState(false)
   const [editingBatch, setEditingBatch] = useState<Batch | null>(null)
   const [viewingBatch, setViewingBatch] = useState<Batch | null>(null)
   const [deletingBatchId, setDeletingBatchId] = useState<string | null>(null)
   
-  const canEditDelete = isSuperAdmin()
+  const canEditDelete = isSuperAdmin
 
   const totalRevenue = batches.reduce((sum, batch) => {
     const financials = calculateBatchFinancials(batch.id)
@@ -142,6 +142,7 @@ export function Dashboard() {
           <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-3">
             {batches.map((batch) => {
               const financials = calculateBatchFinancials(batch.id)
+              const totalQuantities = calculateBatchQuantities(batch.id)
               const batchPurchases = purchases.filter(p => p.batchId === batch.id)
               const outstandingBalance = batchPurchases.reduce((sum, p) => sum + p.balance, 0)
               
@@ -161,7 +162,7 @@ export function Dashboard() {
                     </div>
                   </CardHeader>
                   <CardContent>
-                    <div className="mb-4 grid grid-cols-2 gap-4 text-sm">
+                    <div className="mb-4 grid grid-cols-3 gap-4 text-sm">
                       <div>
                         <p className="text-muted-foreground">Revenue</p>
                         <p className="font-medium">₦{financials.revenue.toLocaleString()}</p>
@@ -169,6 +170,10 @@ export function Dashboard() {
                       <div>
                         <p className="text-muted-foreground">Profit</p>
                         <p className="font-medium text-primary">₦{financials.profit.toLocaleString()}</p>
+                      </div>
+                      <div>
+                        <p className="text-muted-foreground">Quantities</p>
+                        <p className="font-medium">{totalQuantities.toLocaleString()}</p>
                       </div>
                       <div>
                         <p className="text-muted-foreground">Outstanding</p>
@@ -179,6 +184,10 @@ export function Dashboard() {
                       <div>
                         <p className="text-muted-foreground">Tithe (10%)</p>
                         <p className="font-medium">₦{financials.tithe.toLocaleString()}</p>
+                      </div>
+                      <div>
+                        <p className="text-muted-foreground">Margin</p>
+                        <p className="font-medium">{financials.profitMargin.toFixed(1)}%</p>
                       </div>
                     </div>
                     

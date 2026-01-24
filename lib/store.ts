@@ -36,6 +36,7 @@ interface StoreState {
   getCustomerBalance: (customerId: string) => number
   getBatchPurchases: (batchId: string) => Purchase[]
   calculateBatchFinancials: (batchId: string) => { revenue: number; profit: number; profitMargin: number; tithe: number }
+  calculateBatchQuantities: (batchId: string) => number
   
   // Auto-payment allocation
   processPaymentWithAllocation: (
@@ -217,6 +218,14 @@ export const useStore = create<StoreState>()(
         const tithe = profit > 0 ? profit * 0.1 : 0
         
         return { revenue, profit, profitMargin, tithe }
+      },
+      
+      calculateBatchQuantities: (batchId) => {
+        const purchases = get().getBatchPurchases(batchId)
+        return purchases.reduce(
+          (sum, p) => sum + p.sizes.reduce((s, size) => s + size.quantity, 0),
+          0
+        )
       },
       
       // Auto-payment allocation - the key feature
